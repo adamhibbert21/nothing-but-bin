@@ -1,0 +1,10 @@
+<!-- Office scene with the v2 three-joint planar arm. Contact is disabled, as in v2. -->
+<mujoco model="paper_throw_planar3">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81">
+    <flag contact="disable"/>
+  </option>
+  <include file="office.xml"/>
+  <include file="arm_planar3.xml"/>
+  <include file="paper.xml"/>
+</mujoco>

@@ -1,0 +1,22 @@
+[
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h0_e1_s0.1.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h0_e1_s0.5.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h0_e4_s0.1.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h0_e4_s0.5.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h8_e1_s0.1.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h8_e1_s0.5.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h8_e4_s0.1.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h8_e4_s0.5.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h32_e1_s0.1.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h32_e1_s0.5.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h32_e4_s0.1.json"},
+  {"condition": "main", "algo": "cmaes", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/cmaes/h32_e4_s0.5.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm0_env1_ent0.0.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm0_env1_ent0.005.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm0_env8_ent0.0.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm0_env8_ent0.005.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm1_env1_ent0.0.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm1_env1_ent0.005.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm1_env8_ent0.0.json"},
+  {"condition": "main", "algo": "ppo", "seeds": [100, 101], "steps": 1000000, "settings": "settings/sweep/ppo/norm1_env8_ent0.005.json"}
+]

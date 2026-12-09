@@ -1,0 +1,27 @@
+\begin{tabular}{llcc}
+\toprule
+Algorithm & Variant & Mean validation success (\%) & Note \\
+\midrule
+PPO & \texttt{norm0\_env1\_ent0.005} & 88.0 & chosen \\
+PPO & \texttt{norm1\_env1\_ent0.0} & 85.0 &  \\
+PPO & \texttt{norm0\_env1\_ent0.0} & 83.5 & phase-1 defaults \\
+PPO & \texttt{norm0\_env8\_ent0.0} & 66.0 &  \\
+PPO & \texttt{norm1\_env8\_ent0.0} & 64.0 &  \\
+PPO & \texttt{norm0\_env8\_ent0.005} & 53.0 &  \\
+PPO & \texttt{norm1\_env1\_ent0.005} & 46.0 &  \\
+PPO & \texttt{norm1\_env8\_ent0.005} & 41.5 &  \\
+\midrule
+CMA-ES & \texttt{h32\_e1\_s0.1} & 7.0 &  \\
+CMA-ES & \texttt{h8\_e4\_s0.1} & 5.5 &  \\
+CMA-ES & \texttt{h0\_e4\_s0.1} & 5.0 & chosen \\
+CMA-ES & \texttt{h0\_e4\_s0.5} & 5.0 &  \\
+CMA-ES & \texttt{h32\_e4\_s0.1} & 4.0 &  \\
+CMA-ES & \texttt{h0\_e1\_s0.5} & 3.5 &  \\
+CMA-ES & \texttt{h8\_e1\_s0.5} & 3.0 &  \\
+CMA-ES & \texttt{h8\_e4\_s0.5} & 3.0 &  \\
+CMA-ES & \texttt{h0\_e1\_s0.1} & 2.0 &  \\
+CMA-ES & \texttt{h32\_e4\_s0.5} & 1.0 & phase-1 defaults \\
+CMA-ES & \texttt{h8\_e1\_s0.1} & 1.0 &  \\
+CMA-ES & \texttt{h32\_e1\_s0.5} & 0.0 &  \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,7 @@
+[
+  {"condition": "main", "algo": "sac", "seeds": [0, 1, 2, 3, 4], "steps": 1000000, "settings": null},
+  {"condition": "main", "algo": "ppo", "seeds": [0, 1, 2, 3, 4], "steps": 1000000, "settings": null},
+  {"condition": "main", "algo": "cmaes", "seeds": [0, 1, 2, 3, 4], "steps": 1000000, "settings": null},
+  {"condition": "instant", "algo": "sac", "seeds": [0, 1, 2, 3, 4], "steps": 1000000, "settings": null},
+  {"condition": "hiddenwind", "algo": "sac", "seeds": [0, 1, 2, 3, 4], "steps": 1000000, "settings": null}
+]

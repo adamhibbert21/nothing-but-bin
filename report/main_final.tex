@@ -1,0 +1,391 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+
+\title{Nothing but Bin: Comparing Reinforcement Learners on a Seated Paper Throw with Muscle-Like Actuation}
+\author{Adam Hibbert}
+\date{\vspace{-1em}}
+
+\usepackage[numbers]{natbib}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float} % [H] keeps appendix floats under their headings
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{xurl} % lets long URLs in the references break anywhere, so lines are not stretched
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This project builds a physics simulation of a person in an office chair throwing crumpled paper into a trash can, and uses it to compare three families of reinforcement learning algorithms on a goal-conditioned, sequential throw. A five-joint arm with muscle-like actuation (activation lag and Hill's torque-velocity curve) must swing and choose when to let go, while the bin moves every episode and an air-conditioner crosswind pushes the paper sideways. With $10^6$ steps and five seeds each, soft actor-critic with hindsight experience replay (SAC+HER) reaches 98\% success, PPO 79\% with library defaults and 71\% after tuning, and CMA-ES 2\% (9\% with ten times the budget). The agents pick up several human throwing signatures without being rewarded for them: they aim into the wind ($-4$ to $-8^\circ$ per m/s), wind up, and scale release speed with distance. The shoulder-first ``whip'' of human throwing does not appear. Removing the muscle model makes the task easy (tuned PPO goes from 71\% to 100\%) and removes PPO's wind-up (62\% of throws to 1\%), so the realistic actuation is what makes this a hard, sequential problem.
+\end{abstract}
+
+\section{Introduction}
+
+Most people who have sat at a desk have tried this at some point: crumple up a piece of paper, stay in the chair, turn toward the trash can and throw it in. It looks easy, but there is a lot going on. The thrower has to swing the arm through a fast, well-timed arc and let go at just the right moment, since letting go a few hundredths of a second early or late can send the paper well off course. Crumpled paper is also very light, so air resistance cuts its flight short, and a draft from the air conditioner pushes it sideways. On top of all that, the thrower only finds out whether the throw was any good after the paper lands.
+
+This project builds a physics simulation of that scene and uses it to study how reinforcement learning (RL) agents learn a skill like this. The task is a great test for RL since it combines several things that make learning hard: feedback only arrives at the very end, the controls are continuous, one decision (when to let go) matters more than any other, and the target moves from one attempt to the next. A simpler version, where the agent picks one release speed and angle per bin, would only be a contextual bandit. Here the agent controls an arm over time, and the arm has muscle-like limits, so the throw has to be built up over many steps.
+
+The project asks one main question and one open question:
+\begin{itemize}
+    \item \textbf{Main question:} which kind of learning algorithm handles a goal-conditioned, sequential throw best? Three families are compared: an off-policy actor-critic method that learns from hindsight (SAC+HER), an on-policy policy-gradient method (PPO), and a black-box evolution strategy that only sees the total result of each attempt (CMA-ES).
+    \item \textbf{Open question:} do human-like throwing habits show up on their own, without being rewarded? People throw by moving the shoulder, then the elbow, then the wrist, they wind up, they throw harder at farther targets, and a sensible thrower aims into the wind.
+\end{itemize}
+
+The contributions are a reproducible throwing environment with drag, wind and muscle-like actuation; a multi-seed comparison of three algorithm families, with a tuning round that is scored on fresh seeds; a check of six human throwing signatures in the learned behavior; and two controls that measure what the muscle model and feeling the wind are worth. SAC+HER wins clearly on every measure, the agents learn to aim into the wind, and the realistic actuation turns out to be what makes the task hard.
+
+\section{Background and Related Work}
+
+\paragraph{RL for throwing.}
+In RL an agent learns by trial and error to maximize its expected discounted return in a Markov decision process (MDP) \citep{sutton2018reinforcement}. Kober and Peters \citep{kober2008policy} used policy search to teach a real robot arm ball-in-a-cup, which has the same mix of precise timing and delayed results as this task. Ghadirzadeh et al. \citep{ghadirzadeh2017deep} trained a PR2 robot to throw a ball in about 180 real attempts, and Zeng et al. \citep{zeng2020tossingbot} paired a projectile physics model with a learned correction so a robot could throw arbitrary objects into boxes. These papers focus on getting real hardware to throw accurately. This project instead uses a cheap simulation to compare algorithm families and to see what behavior comes out of a human-like arm.
+
+\paragraph{Algorithms.}
+Soft actor-critic (SAC) \citep{haarnoja2018soft} is an off-policy actor-critic method that maximizes reward plus the entropy of the policy, which keeps the agent exploring. Hindsight experience replay (HER) \citep{andrychowicz2017hindsight} stores a failed attempt at one goal again as a successful attempt at whatever goal it actually reached. A throw that lands 40\,cm short of the bin is still a perfect throw to a spot 40\,cm short of the bin, so HER fits this task naturally. Proximal policy optimization (PPO) \citep{schulman2017proximal} is the standard on-policy baseline. The covariance matrix adaptation evolution strategy (CMA-ES) \citep{hansen2001completely} tunes a policy's parameters using only the total return of each episode, and Salimans et al. \citep{salimans2017evolution} showed that evolution strategies can compete with RL on continuous control, so CMA-ES was a real competitor going in.
+
+\paragraph{Reward shaping.}
+A common fix for sparse rewards is to add extra reward terms that guide the agent, but Ng et al. \citep{ng1999policy} proved this only keeps the optimal policy the same if the extra term is potential-based. The shaped reward used here is not, so the experiments also train SAC+HER on the sparse reward alone to see whether the shaping changes what it learns.
+
+\paragraph{Muscles.}
+Real muscles cannot produce force instantly or at any speed. They take tens of milliseconds to switch on and off \citep{zajac1989muscle}, and the faster a muscle shortens, the less force it can produce, which is Hill's force-velocity relation \citep{hill1938heat}. Peng and van de Panne \citep{peng2017learning} found that the way actions are represented, muscle activations included, strongly changes the motions deep RL learns for simulated characters. This project tests a similar idea for throwing.
+
+\paragraph{Human throwing.}
+In throwing and striking, body segments reach their top speeds in order from the body outward, which lets speed build up along the chain \citep{putnam1993sequential}. In skilled pitchers, torque at the shoulder and trunk creates interaction torques that drive the elbow and wrist \citep{hirashima2007control}. The arm-cocking phase (the wind-up) stretches shoulder tissue that stores elastic energy and releases it during the throw \citep{roach2013elastic}. Expert throwers scale release speed, angle and height to the target's distance \citep{wilson2016affordances}, and pitchers throwing at different speeds scale one technique instead of switching between techniques \citep{hirashima2007control}. Seated throwers with the chest fixed release within a window of about 10\,ms \citep{hore1995timing} and can hit targets at different places by changing the arm's path alone \citep{watts2004simple}. These studies are of standing or seated overarm throws, not a paper toss, so they are used as a checklist of signatures rather than numbers to match. No study of humans aiming into a crosswind was found, so that signature is judged against the physics instead.
+
+\paragraph{Tools and evaluation.}
+The simulation runs on the MuJoCo physics engine \citep{todorov2012mujoco} through the Gymnasium interface \citep{towers2024gymnasium}, with SAC, HER and PPO from Stable-Baselines3 \citep{raffin2021stable}. Deep RL results can change a lot between random seeds and small implementation details \citep{henderson2018deep}, so evaluation follows Agarwal et al. \citep{agarwal2021deep}: several seeds per condition, the interquartile mean (IQM) instead of the mean, and bootstrapped confidence intervals.
+
+\section{Methodology}
+
+All source code, settings and saved results are included with this report\footnote{Submitted as a zip with a README describing setup and the exact commands for every experiment, figure and table.}, and a short video shows trained agents throwing\footnote{Video: \url{https://youtu.be/W8byBpFYwJs}}.
+
+\subsection{Notation and Problem Formulation}
+
+The task is a goal-conditioned MDP $(\mathcal{S}, \mathcal{A}, \mathcal{G}, P, r, \gamma)$. Each episode a bin position $g \in \mathcal{G}$ is sampled, and the policy $\pi(a \mid s, g)$ has to throw the paper into it. The objective is
+\begin{equation}
+    J(\pi) = \mathbb{E}_{g \sim p(g),\, \tau \sim \pi}\left[\sum_{t=0}^{T} \gamma^{t}\, r(s_t, a_t, g)\right], \qquad \gamma = 0.99.
+\end{equation}
+
+\paragraph{Goals.} The bin is placed at a distance $d \sim \mathcal{U}[1.0, 2.5]$\,m and an angle $\theta \sim \mathcal{U}[-45^\circ, 45^\circ]$ from straight ahead. A goal is written as $(x, y, \ell)$, where $(x, y)$ is a spot on the floor and $\ell \in \{0, 1\}$ says whether the paper has landed. While the paper is still in the hand $\ell = 0$, so a paper that has not been thrown can never count as a success.
+
+\paragraph{Observations.} The agent sees a 26-dimensional vector plus the 3-dimensional goal: the six joint angles and speeds, the hand's position and velocity, the six muscle activations, the time left and the crosswind speed $w_y$. The activations have to be included since the next torques depend on them, so without them the agent would be missing part of the state. In the hidden-wind condition the wind slot always reads 0.
+
+\paragraph{Actions and episodes.} At each control step (50\,Hz, 10 physics steps of 2\,ms) the action $a_t \in [-1, 1]^7$ gives six joint commands and a release signal. The paper is let go when the release signal goes above $0.9$, or automatically after $T = 75$ steps (1.5\,s). After release the agent has no more control, and the flight is simulated until the paper drops through the height of the bin's rim. That one final step carries the result.
+
+\paragraph{Muscle-like actuation.} Each joint command $u_j$ drives an activation $a_j$ that follows it with a lag, and the torque depends on both the activation and how fast the joint is already moving:
+\begin{align}
+    \dot{a}_j &= \frac{u_j - a_j}{\tau_{\text{act}}}, \label{eq:activation}\\
+    \tau_j &= \tau_j^{\max}\, a_j\, f_{\text{H}}\!\left(\dot{q}_j\right), \qquad
+    f_{\text{H}}(v) =
+    \begin{cases}
+        \dfrac{1 - v / v_j^{\max}}{1 + v / (k\, v_j^{\max})} & \text{if } a_j \dot{q}_j > 0 \text{ (shortening)}, \\[1.2ex]
+        1 & \text{otherwise},
+    \end{cases} \label{eq:hill}
+\end{align}
+where $v = \min(|\dot{q}_j|, v_j^{\max})$, $k = 0.25$ is Hill's curvature constant \citep{hill1938heat} and $v_j^{\max}$ is the joint speed where torque drops to zero. Torque that pushes against the motion is not weakened, which is the conservative choice since real muscle actually gets a bit stronger there. The time constant is $\tau_{\text{act}} = 40$\,ms for every joint. Appendix~\ref{app:arm} lists the torque and speed limits with their sources: the masses and lengths match a 75\,kg man \citep{deleva1996adjustments}, while the time constant and torque limits make the arm somewhat slower and weaker than a healthy adult.
+
+\paragraph{Paper flight.} The paper is a 5\,g ball 7\,cm across. After release it flies under gravity and quadratic drag relative to the air:
+\begin{equation}
+    m\,\dot{\mathbf{v}} = m\,\mathbf{g} - \tfrac{1}{2}\,\rho\, C_d\, A\, \lVert \mathbf{v} - \mathbf{w} \rVert\,(\mathbf{v} - \mathbf{w}),
+    \label{eq:drag}
+\end{equation}
+where $\rho = 1.2$\,kg/m$^3$, $C_d = 0.8$ is an estimate for a rough crumpled ball, $A$ is the ball's cross-section and $\mathbf{w} = (0, w_y, 0)$ is the air conditioner's crosswind, drawn each episode as $w_y \sim \mathcal{U}[0, 1.5]$\,m/s (one way only, since a real air conditioner only blows one way). The paper's top falling speed is only about 5\,m/s, so drag makes a big difference: a throw that lands at 2.5\,m with drag lands at 3.57\,m without it.
+
+\paragraph{Reward.} A throw counts if the paper's center passes through the rim within $r_s = r_{\text{bin}} - r_{\text{paper}} = 0.095$\,m of the bin's center. The sparse reward is
+\begin{equation}
+    r_{\text{sparse}} = \mathbf{1}\!\left[\ell = 1 \,\wedge\, \lVert p_{\text{land}} - g \rVert \le r_s\right],
+\end{equation}
+and the shaped reward adds a bonus for landing close:
+\begin{equation}
+    r_{\text{shaped}} = r_{\text{sparse}} + \ell \cdot \frac{0.5}{1 + \lVert p_{\text{land}} - g \rVert / 0.3\,\text{m}}.
+\end{equation}
+The closeness bonus fades slowly, so even a 2\,m miss still tells the agent something. Nothing is negative and a paper still in the hand earns 0. An earlier version gave $-1$ every step, and every prototype seed learned to drop the paper on the first step, since that ends the penalties soonest. Success is always judged by the sparse rule.
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[b]{0.55\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{scene_v3.png}
+        \caption{The office scene in MuJoCo: the seated figure with the five-joint arm in its neutral start pose, the swivel chair, desk, bin, and the air conditioner in the side-wall window.}
+        \label{fig:scene}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.41\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=1.15, >={Stealth[length=2mm]}]
+            \draw[fill=gray!25] (-0.6,2.55) rectangle (0.6,2.8);
+            \node[font=\scriptsize, above] at (0,2.8) {AC unit};
+            \foreach \x in {-0.4,0,0.4} {\draw[->, blue!60, thick] (\x,2.45) -- (\x,1.85);}
+            \node[font=\scriptsize, blue!70, right] at (0.45,2.1) {$w_y$};
+            \draw[fill=gray!40] (0,0) circle (0.22);
+            \node[font=\scriptsize, below] at (0,-0.25) {chair};
+            \draw[dashed, gray] (0,0) -- (3.0,0);
+            \draw[fill=gray!60] (2.6,1.1) circle (0.13);
+            \node[font=\scriptsize, right] at (2.75,1.1) {bin $g$};
+            \draw[gray] (0,0) -- (2.6,1.1);
+            \draw[->] (1.0,0) arc (0:22.9:1.0);
+            \node[font=\scriptsize] at (1.25,0.22) {$\theta$};
+            \draw[->, red!70!black, thick] (0,0) -- (2.2,1.45);
+            \node[font=\scriptsize, red!70!black, above left] at (1.6,1.05) {throw heading};
+            \draw[->, red!70!black] (1.5,0.635) arc (22.9:33.4:1.63);
+            \node[font=\scriptsize, red!70!black] at (1.75,0.95) {$\delta$};
+            \draw[densely dotted, thick] (0.2,0.13) .. controls (1.4,1.05) and (2.1,1.3) .. (2.58,1.12);
+            \node[font=\scriptsize] at (1.5,-0.3) {distance $d$};
+        \end{tikzpicture}
+        \caption{Layout from above. The chair swivels to aim, the AC wind bends the flight sideways, and $\delta$ is how far the agent aims into the wind.}
+        \label{fig:geometry}
+    \end{minipage}
+\end{figure}
+
+\subsection{Environment}
+
+A figure sits in a swivel chair at a desk in a small office (about $3.65 \times 4$\,m), with the bin on the far side of the room and an air conditioner in a window on the side wall, halfway along the throw (Figures~\ref{fig:scene} and~\ref{fig:geometry}). The throwing arm has five joints: the shoulder swings forward and back, out to the side and twists, the elbow bends, and the wrist bends up and down. The chair adds a sixth joint that turns the whole body. Collisions between the arm and the torso, head, desk and chair back are simulated, so the arm cannot pass through the body. Each episode starts from a neutral resting pose, with the upper arm hanging by the side, the elbow bent and the hand over the lap, so any wind-up has to be learned rather than given by the start position. Before training, open-loop CMA-ES hit all 12 corner cases (1.0 and 2.5\,m; $-45^\circ$, $0^\circ$ and $+45^\circ$; calm air and 1.5\,m/s wind), so every bin is reachable.
+
+\subsection{Algorithms}
+
+\paragraph{SAC with HER.} SAC maximizes $\mathbb{E}\big[\sum_t r_t + \alpha\, \mathcal{H}(\pi)\big]$ by training two soft Q-functions toward the target
+\begin{equation}
+    y = r + \gamma\left(\min_{i=1,2} \bar{Q}_i(s', a', g) - \alpha \log \pi(a' \mid s', g)\right), \qquad a' \sim \pi(\cdot \mid s', g),
+\end{equation}
+and updating the policy to maximize $\mathbb{E}\left[\min_i Q_i(s, a, g) - \alpha \log \pi(a \mid s, g)\right]$, with the temperature $\alpha$ tuned automatically \citep{haarnoja2018soft}. HER replaces the goal of 4 out of every 5 sampled transitions with where the paper actually landed in that episode, and recomputes the reward \citep{andrychowicz2017hindsight}. This uses HER's ``final'' strategy, since only the last step of an episode has a real landing point.
+
+\paragraph{PPO.} PPO maximizes the clipped surrogate objective
+\begin{equation}
+    L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(\rho_t(\theta)\, \hat{A}_t,\; \operatorname{clip}\left(\rho_t(\theta), 1 - \epsilon, 1 + \epsilon\right) \hat{A}_t\right)\right], \qquad
+    \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t, g)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t, g)},
+\end{equation}
+with $\epsilon = 0.2$ and advantages $\hat{A}_t$ from generalized advantage estimation, as in the PPO paper \citep{schulman2017proximal}. PPO cannot use HER, since relabeled data is off-policy.
+
+\paragraph{CMA-ES.} CMA-ES searches directly over the weights $\theta$ of a policy with the same inputs and outputs as the RL policies, on standardized inputs. Each generation it samples candidates $\theta_i = m + \sigma z_i$ with $z_i \sim \mathcal{N}(0, C)$, scores each one by its average return over $K = 4$ episodes with random bins and winds, and moves the mean $m$ toward a weighted average of the best candidates while adapting the step size $\sigma$ and covariance $C$ \citep{hansen2001completely}. It searches over a policy instead of one fixed throw per bin, since a fixed throw cannot adapt when the bin moves, which would make the comparison unfair.
+
+\paragraph{Protocol.} Every run gets $10^6$ environment steps, counting every step CMA-ES uses to score its candidates, and all three learners train on the shaped reward. The comparison has two rounds. \textbf{Phase 1} uses each library's default settings (five seeds, 0--4). \textbf{Phase 2} tunes PPO (input normalization, 1 or 8 environments, entropy bonus 0 or 0.005) and CMA-ES (no hidden layer, 8 or 32 hidden units; 1 or 4 episodes per candidate; $\sigma_0 \in \{0.1, 0.5\}$). Each setting ran on two sweep seeds and was scored on a separate validation set of 100 bins. The rule, fixed in advance, picks the best mean validation success and then the simplest setting within 2 points of it. The picks were then retrained on five fresh seeds (5--9), so the tuned numbers are not a best-of-grid result. SAC was not tuned, since it was already at 98\%. CMA-ES also got one extra $10^7$-step run. Three extra conditions test the open question: SAC+HER with the \textbf{sparse} reward, with the \textbf{wind hidden}, and SAC+HER and tuned PPO with \textbf{instant torque} (the activation filter and Hill curve removed). Appendix~\ref{app:hyper} lists all settings and Appendix~\ref{app:sweep} the full sweep.
+
+\subsection{Evaluation Metrics}
+
+Every run is tested every 10{,}000 steps on the same 100 bins and winds, which are never used for training or tuning.
+\begin{enumerate}
+    \item \textbf{Final success rate}, as the IQM over seeds with a bootstrapped 95\% confidence interval \citep{agarwal2021deep}. Success is what the task is about, and the IQM keeps one failed seed out of five from dragging the result around.
+    \item \textbf{Landing error} (mean and median distance from the bin's center). Success alone cannot tell a near miss from a hopeless throw, which matters for the weaker learners.
+    \item \textbf{Sample efficiency}: the number of steps until a run first reaches 50\% success. This is where off-policy, on-policy and black-box methods should differ the most, and it sets how expensive each one is to train.
+    \item \textbf{Release timing}: when in the episode the paper is let go. A release in the first few steps means the task has collapsed into a one-shot flick, so this checks that the throw is really sequential.
+    \item \textbf{Six behavior signatures} for the open question, each scored present, partial or absent with thresholds fixed before anything was run: body-outward \emph{sequencing} (shoulder, then elbow, then wrist peak speed), \emph{wind-up} (the hand moves back at least 5\,cm before the forward swing), \emph{graded speed} (release speed rises with distance as one technique), \emph{release at peak} hand speed, \emph{upwind aim} (the aim offset $\delta$ of Figure~\ref{fig:geometry} becomes more negative as $w_y$ grows) and \emph{body turn} (the chair turns toward side bins). They are measured on replays of every final policy on the 100 test bins, recorded at every 2\,ms physics step. CMA-ES is not scored, since it barely throws.
+\end{enumerate}
+
+\paragraph{Hypotheses.} These were written in the proposal, before the main experiments:
+\textbf{H1:} SAC+HER will reach 50\% success in the fewest steps; CMA-ES will need the most steps but will be competitive on final success; PPO will need more steps than SAC.
+\textbf{H2:} with muscle-like actuation, most throws will reach peak joint speeds in body-outward order, while with instant torque they will not.
+\textbf{H3:} when the agent can feel the wind, its aim offset $\delta$ will grow with crosswind speed; when it cannot, $\delta$ will not follow the wind and success will drop as the crosswind grows.
+
+\section{Experimental Results}
+
+\subsection{Algorithm comparison}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics{learning_curves.pdf}
+    \caption{Learning curves on the 100 test bins: IQM over five seeds with a 95\% bootstrap band. Left: success rate. Right: mean landing error. PPO is shown with library defaults (dashed) and with the tuned settings; CMA-ES uses the tuned settings.}
+    \label{fig:curves}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \caption{Final results at $10^6$ steps (CMA-ES 10M: $10^7$). IQM over seeds with bootstrapped 95\% confidence intervals; the other columns give the range over seeds of each seed's value. Median miss is the distance from the bin's center; far bins are those at least 2\,m away. Generated from the saved runs by \texttt{scripts/report\_tables.py}.}
+    \label{tab:results}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \input{tables/results}
+\end{table}
+
+\paragraph{SAC+HER is best on every measure.} SAC+HER reaches 98\% and is about twice as sample-efficient as PPO, reaching 50\% success at 170k--260k steps against 310k--630k (Figure~\ref{fig:curves}, Table~\ref{tab:results}, Figure~\ref{fig:final}). It also has the tightest spread over seeds and stays at 92\% or more on the far bins, where PPO manages 0--70\%. PPO is still improving at $10^6$ steps, so a larger budget would narrow the gap, but not on sample efficiency.
+
+\paragraph{Tuning PPO did not help.} The sweep winner (the default settings plus a small entropy bonus) was 4 points ahead of the defaults on validation. On five fresh seeds it finished 8 points \emph{behind} (71\% against 79\%), with overlapping confidence intervals. The entropy bonus removed the defaults' worst seed (no seed below 61\%, against a 48\% seed before) but also lowered the best ones. Picking the best of 8 settings on 2 seeds favors lucky settings (the winner's curse), and retraining on fresh seeds is what caught it. Eight parallel environments were worse in every case, since they give 8$\times$ fewer updates at the same step budget.
+
+\paragraph{CMA-ES barely learns.} With defaults CMA-ES reaches 2\%: its miss shrinks from 1.7\,m to about 0.6\,m and stays there. With a population of 25 and four episodes per candidate, $10^6$ steps buy only about 100 generations for 1{,}191 weights. Every tuned setting scored 0--7\% on validation, about the size of the noise, so the rule picked the simplest one, a linear policy with 210 weights, which also reaches 2\%. Ten times the budget gives 9\% and is still rising slowly (Appendix Figure~\ref{fig:cmaeslong}), which is far below SAC at $10^6$ steps. One seed found a ``never let go'' optimum and holds the paper until the time limit in 70\% of test episodes.
+
+\paragraph{The sparse reward is enough for SAC+HER.} SAC+HER with the sparse reward alone reaches 99\%, against 98\% shaped, and learns only slightly more slowly (50\% at 220k--330k steps). In the flat prototype, SAC+HER with the sparse reward left one of three seeds at 0\% after only 60k steps, so the shaping mattered there. HER's relabeled goals are the likely reason the sparse reward works at the full budget, but no SAC run without HER was made to test this.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics{final_and_efficiency.pdf}
+    \caption{Left: final success (IQM, 95\% CI, five seeds each; PPO and CMA-ES tuned). Right: steps until each seed first reaches 50\% success; hollow markers never did.}
+    \label{fig:final}
+\end{figure}
+
+\paragraph{The throw is sequential.} With the muscle model, SAC and PPO let go after 11--16 control steps (220--320\,ms; Appendix Figure~\ref{fig:release}), so the throw is built up over many steps. With instant torque, SAC releases at step 5--6 (about 110\,ms) and reaches 100\%, and tuned PPO jumps from 71\% to 100\%. SAC+HER solves both versions, while PPO only solves the easy one, so the realistic actuation is what makes this task hard.
+
+\paragraph{H1 verdict.} H1 holds for SAC (fewest steps) and PPO (more steps than SAC), but CMA-ES is not competitive on final success at either budget, so that part of H1 is rejected. The ranking SAC+HER $\gg$ PPO $\gg$ CMA-ES holds with and without tuning.
+
+\subsection{Does human-like throwing emerge?}
+
+\begin{table}[t]
+    \centering
+    \caption{Six human throwing signatures, each scored present, partial or absent with thresholds fixed before running (500 throws per agent, five seeds pooled). The number in brackets is: sequencing, share of throws in strict shoulder-elbow-wrist order; wind-up, share with a backswing of 5\,cm or more; graded speed, $R^2$ of release speed on bin distance; release at peak, median hand speed at release over peak hand speed; upwind aim, degrees of aim per m/s of wind; body turn, degrees of swivel per degree of bin angle.}
+    \label{tab:verdicts}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \input{tables/verdicts}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics{aim_vs_wind.pdf}
+    \caption{Aiming into the wind. Dots are test throws (five seeds pooled) and the line is the median per wind band; negative offsets aim upwind. PPO is the tuned version. CMA-ES is left out since its few-percent policies aim almost at random.}
+    \label{fig:aim}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics{kinetic_chain.pdf}
+    \caption{Joint speeds in the last part of the throw, lined up at release (mean and interquartile range over 500 throws per agent). Triangles mark each joint's peak; the dashed line is hand speed (right axis, scaled per panel). A human-like whip would show shoulder, then elbow, then wrist peaks.}
+    \label{fig:chain}
+\end{figure}
+
+Table~\ref{tab:verdicts} gives the verdicts. The agents get the outcome-level signatures but not the joint-coordination one.
+
+\paragraph{Upwind aim: present, the clearest human-like behavior.} Every agent that can feel the wind aims into it, by $-4$ to $-8^\circ$ per m/s, with confidence intervals well below zero on every seed (Figure~\ref{fig:aim}). SAC's median aim moves from $-0.6^\circ$ in calm air to $-11^\circ$ in the strongest draft. The hidden-wind agent shows no slope ($-0.1^\circ$ per m/s) and instead aims a constant $-4.5^\circ$, which only corrects for the average wind. Hiding the wind costs SAC 37 points (98\% to 61\%). Its success is not lowest in the strongest wind, as H3 predicted, but in calm air: 54\% below 0.5\,m/s, 71\% at 0.5--1.0\,m/s and 61\% above (Appendix Table~\ref{tab:wind}), which is what a fixed aim for the average wind would give. So H3 holds for the aim but only partly for success.
+
+\paragraph{Wind-up: mostly present, and caused by the muscle model.} Most throws move the hand away from the bin before the forward swing: 48--76\% of SAC throws and 54--62\% of PPO throws by 5\,cm or more (Appendix Figure~\ref{fig:windup}). Without the muscle model the wind-up shrinks or disappears: 41\% of throws for SAC with instant torque, never more than 15\,cm, and 1\% for tuned PPO with instant torque, against 62\% for the same settings with muscles. This is the clearest effect of the actuation on \emph{how} the agents throw: slowly building torque makes a run-up worth having. In people the cocking phase also stores elastic energy \citep{roach2013elastic}; the simulated arm has no tendons, so here a backswing only buys path length and time.
+
+\paragraph{Graded speed: present for PPO and instant torque, partial for SAC.} Release speed rises steadily with distance for every agent ($R^2$ 0.74--0.94, 1.5--2.3\,m/s per m; Appendix Figure~\ref{fig:speed}), the same scaling expert throwers show \citep{wilson2016affordances}. SAC's two ``partial'' verdicts come only from the test for two separate throw styles. For SAC shaped that test is set off by 7 stray late throws out of 500 (1.4\%), and without them it finds one style; SAC sparse has a real tail of late releases (16\% after step 20). The verdict stays as pre-registered.
+
+\paragraph{Release at peak: present, but weak evidence.} The median ratio of release to peak hand speed is 1.00 for every agent, but in 48--89\% of throws the hand is still speeding up at release (the dashed lines in Figure~\ref{fig:chain}). Since the window ends at release, this mostly means ``let go at the fastest moment so far'', not at the top of a speed peak. The release decision is also made every 20\,ms, coarser than the roughly 10\,ms window people achieve \citep{hore1995timing}.
+
+\paragraph{Sequencing: mostly absent.} The human whip, shoulder first, then elbow, then wrist, does not appear (Figure~\ref{fig:chain}; lags in Appendix Figure~\ref{fig:lags}). For SAC shaped the wrist does peak after the elbow (median $+14$\,ms), the outer end of the whip, but the shoulder peaks \emph{after} the elbow (median $-8$\,ms) and is often still at its fastest at release, so only 7\% of throws are in strict order. PPO extends everything at once: its elbow peaks in the last 10\,ms in 99\% of throws. In human throwing the proximal segments drive the distal ones through interaction torques \citep{putnam1993sequential,hirashima2007control}; the agents miss the shoulder-first part.
+
+\paragraph{Body turn: absent.} No agent turns the chair toward side bins (at most 0.06$^\circ$ of swivel per degree of bin angle; Appendix Figure~\ref{fig:bodyturn}); the arm does the aiming. This is less un-human than it sounds, since seated throwers with a fixed chest also aim by changing the arm's path alone \citep{watts2004simple}.
+
+\paragraph{H2 verdict.} H2 is not supported as stated: body-outward order is rare with the muscle model (0--7\% of throws), so there is nothing for the instant-torque control to remove. The control cannot settle the question either way, since with instant torque SAC's shoulder is already at full speed when the forward swing starts in 83\% of throws, and tuned PPO peaks its shoulder and elbow together at release with the wrist about 20\,ms \emph{earlier}, the opposite of a whip. What the muscle model clearly does is make the task hard and produce the wind-up.
+
+\section{Conclusion and Future Work}
+
+This project built a seated paper-throwing environment with drag, crosswind and a five-joint arm with muscle-like actuation, and compared three algorithm families on it with five seeds each and a tuning round scored on fresh seeds. SAC with hindsight experience replay was best by a wide margin: 98\% success, about twice the sample efficiency of PPO, and 99\% even with the sparse reward alone, most likely since HER's relabeled goals give the learning signal that shaping otherwise has to. PPO reached 79\% with library defaults and did not improve with tuning, and CMA-ES barely learned at $10^6$ steps (2\%) and reached only 9\% at $10^7$. Without being rewarded for it, the agents learned to aim into the wind, to wind up and to scale release speed with distance, but not the shoulder-first sequencing of human throwing. The muscle model is what makes the task a hard, sequential problem: without it the throw becomes a quick push that PPO also solves perfectly.
+
+\paragraph{Limitations.} The paper is a rigid ball that does not tumble or squish, and bounces off the rim are not simulated. The arm has five of the roughly seven joints of a real arm, the torso does not rotate (the chair stands in for it), and each joint has one muscle-like motor instead of real muscles, so the sequencing check only covers the shoulder-to-wrist part of the chain. The 40\,ms time constant is the published deactivation value (real activation is about four times faster), the torque limits are below measured adult strength, and the joint speed caps have no source, although the agents only reach 15--41\% of them (Appendix~\ref{app:arm}). There are five seeds per condition, SAC was not tuned (which favors the others, if anything), and the behavior statistics pool throws across seeds, so their confidence intervals are narrower than seed-level ones would be. The results describe learning in this simulation, not real human or robot throwing.
+
+\paragraph{Future work.} The most direct next step is to make the shoulder-first whip worth learning: elastic tendons that store energy during the wind-up, as in human shoulders \citep{roach2013elastic}, or a separate, faster activation time would test whether the missing sequencing comes from the actuation or from the learners. A rotating torso would let the body-turn and full-chain signatures be tested properly. On the algorithm side, a much larger CMA-ES budget, or a population-based method with gradient information, would show whether evolution strategies can catch up on this task at all, and a seed-level analysis of the behavior signatures would give more honest confidence intervals.
+
+\clearpage
+\bibliographystyle{plainnat_nourl}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+\section{Algorithm settings}
+\label{app:hyper}
+
+\begin{table}[H]
+    \centering
+    \caption{Settings for each learner (Stable-Baselines3 2.9.2, cma 4.5.0, MuJoCo 3.17.0). Everything not listed is the library default.}
+    \small
+    \begin{tabular}{lp{11.5cm}}
+        \toprule
+        Learner & Settings \\
+        \midrule
+        SAC+HER & learning rate $3 \times 10^{-4}$, batch 256, buffer $10^6$, learning starts 1{,}000, $\gamma = 0.99$, $\tau = 0.005$, one gradient step per environment step, entropy coefficient auto (target $-7$), networks $[256, 256]$; HER ``final'' strategy, goal replaced in 4 of every 5 sampled transitions. Not tuned. \\
+        PPO defaults & learning rate $3 \times 10^{-4}$, 2{,}048 steps per update, batch 64, 10 epochs, $\gamma = 0.99$, GAE $\lambda = 0.95$, clip 0.2, value coefficient 0.5, max gradient norm 0.5, entropy coefficient 0, networks $[64, 64]$ for policy and value, one environment, no input normalization. \\
+        PPO tuned & as defaults, with entropy coefficient 0.005. \\
+        CMA-ES defaults & one hidden layer of 32 tanh units (1{,}191 weights), $\sigma_0 = 0.5$, 4 episodes per candidate, population 25 (library default for this size). \\
+        CMA-ES tuned & linear policy $\tanh(xW + b)$ (210 weights), $\sigma_0 = 0.1$, 4 episodes per candidate, population 20. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Arm parameters and their sources}
+\label{app:arm}
+
+\begin{table}[H]
+    \centering
+    \caption{Arm and muscle parameters against the literature. The values were cited, not changed, since changing any of them would invalidate every run.}
+    \small
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.8cm}}
+        \toprule
+        Parameter & Value in the model & Source and verdict \\
+        \midrule
+        Segment masses & upper arm 2.0\,kg, forearm 1.2\,kg, hand 0.45\,kg & match a 75\,kg man (2.03, 1.22, 0.46\,kg) \citep{deleva1996adjustments} \\
+        Segment lengths & upper arm 0.30\,m, forearm 0.27\,m & match (0.28, 0.27\,m) \citep{deleva1996adjustments} \\
+        Activation time constant & 40\,ms, rise and fall & the published deactivation value; activation is about 10\,ms \citep{zajac1989muscle,mujoco_xmlreference}, so force builds more slowly than in a real arm \\
+        Hill curvature $k$ & 0.25 & equation from \citet{hill1938heat}; fitted values range from 0.07 to 0.93 across nine cat hindlimb muscles \citep{baratta1995force} \\
+        Torque limits & swivel 20, shoulder 30 / 25 / 15, elbow 20, wrist 6\,N\,m & below measured maximum strength (shoulder about $\tfrac{1}{2}$ to $\tfrac{1}{3}$, wrist about $\tfrac{2}{3}$) \citep{holzbaur2007moment}; agents use 70--99\% of them, so they bind \\
+        Joint speed caps & swivel 6, shoulder 20 / 20 / 25, elbow 26, wrist 32\,rad/s & no source found; not binding, since SAC and PPO reach only 15--41\% of each cap \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Tuning sweep and wind bands}
+\label{app:sweep}
+
+\begin{table}[H]
+    \centering
+    \caption{Phase-2 sweep: mean validation success over two sweep seeds (100 validation bins each, never the test bins). PPO names give input normalization, number of environments and entropy coefficient; CMA-ES names give hidden units, episodes per candidate and $\sigma_0$. The chosen settings were then retrained on five fresh seeds.}
+    \small
+    \input{tables/sweep}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Success (\%) by crosswind band on the test bins, five seeds pooled.}
+    \label{tab:wind}
+    \small
+    \input{tables/wind}
+\end{table}
+
+\section{Additional figures}
+\label{app:figures}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics{hit_maps.pdf}
+    \caption{Success by bin distance and angle (final policies, five seeds pooled; PPO and CMA-ES tuned). PPO's weakness is the far bins, especially on the side away from the desk.}
+    \label{fig:hitmaps}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.485\textwidth}
+        \centering
+        \includegraphics{release_timing.pdf}
+        \caption{Release time of the final policies (PPO and CMA-ES tuned). SAC and PPO let go at 100--450\,ms; one CMA-ES seed holds on until the forced release at 1.5\,s.}
+        \label{fig:release}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.485\textwidth}
+        \centering
+        \includegraphics{cmaes_long.pdf}
+        \caption{The $10^7$-step CMA-ES run (tuned, five seeds, log-binned) against SAC and PPO at $10^6$ steps.}
+        \label{fig:cmaeslong}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics{sequencing_lags.pdf}
+    \caption{Peak-time lags for throws with both peaks inside the forward swing. For each agent the left column is elbow minus shoulder and the right column wrist minus elbow; positive means body-outward order. Hollow dots: the later joint peaks in the last 10\,ms. Bars are medians.}
+    \label{fig:lags}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics{windup.pdf}
+    \caption{Backswing before the forward swing; the dotted line is the 5\,cm threshold.}
+    \label{fig:windup}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics{speed_vs_distance.pdf}
+    \caption{Release speed against bin distance, with the least-squares line.}
+    \label{fig:speed}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics{body_turn.pdf}
+    \caption{Chair swivel from the start of the throw to release against bin angle. A flat line means the arm does all the aiming.}
+    \label{fig:bodyturn}
+\end{figure}
+
+\end{document}

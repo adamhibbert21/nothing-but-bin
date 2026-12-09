@@ -1,0 +1,18 @@
+\begin{tabular}{lcccccc}
+\toprule
+Condition & $n$ & IQM success [95\% CI] & Per seed & Median miss & Far bins & Steps to 50\% \\
+ & & (\%) & (\%) & (cm) & (\%) & \\
+\midrule
+SAC+HER (shaped) & 5 & \textbf{98} [96, 100] & 96--100 & 2--3 & 92--100 & 170k--260k \\
+PPO, defaults & 5 & \textbf{79} [58, 87] & 48--88 & 4--11 & 0--70 & 311k--492k (1 never) \\
+PPO, tuned & 5 & \textbf{71} [61, 82] & 61--84 & 4--8 & 12--60 & 332k--631k \\
+CMA-ES, defaults & 5 & \textbf{2} [1, 4] & 1--5 & 44--85 & 0 & never \\
+CMA-ES, tuned (1M) & 5 & \textbf{2} [1, 9] & 1--12 & 33--84 & 0--5 & never \\
+CMA-ES, tuned (10M) & 5 & \textbf{9} [2, 18] & 1--20 & 16--67 & 0--15 & never \\
+\midrule
+SAC+HER, sparse reward & 5 & \textbf{99} [92, 100] & 89--100 & 3--4 & 75--100 & 220k--330k \\
+SAC+HER, wind hidden & 5 & \textbf{61} [57, 63] & 55--64 & 7--9 & 30--50 & 270k--410k \\
+SAC+HER, instant torque & 5 & \textbf{100} [100, 100] & 100 & 2--3 & 100 & 150k--260k \\
+PPO tuned, instant torque & 5 & \textbf{100} [96, 100] & 95--100 & 2--5 & 88--100 & 162k--260k \\
+\bottomrule
+\end{tabular}

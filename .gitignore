@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Saved runs, videos and training outputs: published as a release asset, not in git
+code/runs/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.blg
+report/*.bbl
+report/*.out

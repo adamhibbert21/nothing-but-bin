@@ -1,0 +1,5 @@
+{
+ "normalize_obs": true,
+ "n_envs": 1,
+ "ent_coef": 0.005
+}

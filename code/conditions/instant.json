@@ -1,0 +1,3 @@
+{"reward": "shaped", "arm": "human5", "bin_angle_max": 45.0, "wind_max": 1.5, "observe_wind": true,
+ "activation_time_constant": 1e-6,
+ "max_joint_speed": [1e6, 1e6, 1e6, 1e6, 1e6, 1e6]}

@@ -1,0 +1,15 @@
+<!-- Office scene with the five-joint arm on a swivel chair. Contact is on, so the
+     arm collides with the torso, head, chair back and desk. -->
+<mujoco model="paper_throw_human5">
+  <compiler angle="radian" autolimits="true"/>
+  <!-- Stiff contacts: MuJoCo's default 20 ms contact spring let full shoulder torque
+       push the forearm about 3 cm into the torso and chair. 4 ms is the stiffest
+       allowed at this timestep (at least twice the timestep). Every contact in this
+       scene is arm against body or desk, so the override is safe. -->
+  <option timestep="0.002" gravity="0 0 -9.81" o_solref="0.004 1" o_solimp="0.95 0.99 0.001">
+    <flag override="enable"/>
+  </option>
+  <include file="office.xml"/>
+  <include file="arm_human5.xml"/>
+  <include file="paper.xml"/>
+</mujoco>

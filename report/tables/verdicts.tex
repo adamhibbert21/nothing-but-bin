@@ -1,0 +1,13 @@
+\begin{tabular}{lcccccc}
+\toprule
+Agent & Sequencing & Wind-up & Graded speed & Release at peak & Upwind aim & Body turn \\
+\midrule
+SAC shaped & partial (0.07) & partial (0.48) & partial (0.94) & present (1.00) & present (-7.93) & absent (-0.00) \\
+SAC sparse & absent (0.06) & present (0.76) & partial (0.88) & present (1.00) & present (-6.41) & absent (0.01) \\
+PPO defaults & absent (0.00) & present (0.54) & present (0.74) & present (1.00) & present (-5.04) & absent (-0.06) \\
+PPO tuned & absent (0.00) & present (0.62) & present (0.80) & present (1.00) & present (-5.65) & absent (-0.06) \\
+SAC instant torque & partial (0.04) & partial (0.41) & present (0.89) & present (1.00) & present (-5.99) & absent (-0.02) \\
+PPO tuned instant torque & absent (0.00) & absent (0.01) & present (0.80) & present (1.00) & present (-4.27) & absent (-0.05) \\
+SAC hidden wind & --- & --- & --- & --- & absent (-0.11) & --- \\
+\bottomrule
+\end{tabular}

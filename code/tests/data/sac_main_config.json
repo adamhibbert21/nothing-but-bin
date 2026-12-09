@@ -1,0 +1,61 @@
+{
+ "algo": "sac",
+ "variant": "default",
+ "seed": 0,
+ "steps": 1000000,
+ "condition": "main",
+ "env": {
+  "drag": true,
+  "air_density": 1.2,
+  "drag_coefficient": 0.8,
+  "goal_range": [
+   1.0,
+   2.5
+  ],
+  "bin_inner_radius": 0.13,
+  "rim_height": 0.3,
+  "reset_noise": 0.03,
+  "max_steps": 75,
+  "frame_skip": 10,
+  "release_threshold": 0.9,
+  "max_flight_time": 3.0,
+  "reward": "shaped",
+  "arm": "human5",
+  "bin_angle_max": 45.0,
+  "wind_max": 1.5,
+  "observe_wind": true,
+  "max_torque": null,
+  "max_joint_speed": null,
+  "hill_curvature": 0.25,
+  "activation_time_constant": 0.04
+ },
+ "algo_settings": {},
+ "eval_every": 10000,
+ "versions": {
+  "mujoco": "3.17.0",
+  "gymnasium": "1.4.0",
+  "stable_baselines3": "2.9.2",
+  "cma": "4.5.0",
+  "numpy": "2.5.4",
+  "torch": "2.15.0+cpu"
+ },
+ "algo_settings_resolved": {
+  "learning_rate": 0.0003,
+  "batch_size": 256,
+  "buffer_size": 1000000,
+  "learning_starts": 1000,
+  "gamma": 0.99,
+  "tau": 0.005,
+  "train_freq": "TrainFreq(frequency=1, unit=<TrainFrequencyUnit.STEP: 'step'>)",
+  "gradient_steps": 1,
+  "ent_coef": "auto",
+  "target_entropy": -7.0,
+  "n_steps": 1,
+  "n_envs": 1,
+  "policy_net_arch": "[256, 256]",
+  "her": {
+   "n_sampled_goal": 4,
+   "goal_selection_strategy": "final"
+  }
+ }
+}

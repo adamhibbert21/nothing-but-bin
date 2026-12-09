@@ -1,0 +1,10 @@
+<!-- The paper ball: about 5 g and 7 cm across, to be replaced by a measured paper ball.
+     It never collides with anything; env.py carries it in the hand and flies it. -->
+<mujoco>
+  <worldbody>
+    <body name="paper" pos="0 0 2">
+      <freejoint name="paper"/>
+      <geom name="paper" type="sphere" size="0.035" mass="0.005" material="paper" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

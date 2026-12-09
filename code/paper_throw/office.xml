@@ -1,0 +1,64 @@
+<!--
+  Shared office scene: a small private office, about 3.65 m x 4 m, used by every arm.
+
+  The thrower's chair sits at the origin, facing +x. Bins are placed 1.0-2.5 m away
+  at up to +-45 degrees. An air conditioner sits in a window on the -y wall,
+  halfway along the throw, so the air it blows travels toward +y (w_y >= 0 in env.py).
+
+  Everything here is decoration in the "visual" class (group 2, no contacts, no
+  mass) except the desk, which the five-joint arm can hit.
+-->
+<mujoco>
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.3 0.3 0.3" specular="0.05 0.05 0.05"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <default>
+    <default class="visual">
+      <geom contype="0" conaffinity="0" group="2" density="0"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" width="512" height="512"
+             rgb1="0.82 0.85 0.88" rgb2="0.55 0.58 0.62"/>
+    <texture name="carpet" type="2d" builtin="checker" width="256" height="256"
+             rgb1="0.46 0.48 0.52" rgb2="0.42 0.44 0.48"/>
+    <material name="carpet" texture="carpet" texrepeat="12 12"/>
+    <material name="wall" rgba="0.86 0.84 0.79 1"/>
+    <material name="paper" rgba="1 1 0.97 1" emission="0.4" specular="0.1"/>
+  </asset>
+
+  <worldbody>
+    <light name="key" pos="1.2 -1.0 3.2" dir="-0.2 0.3 -1" diffuse="0.7 0.7 0.68" castshadow="true"/>
+    <light name="fill" pos="-0.5 1.5 2.5" dir="0.3 -0.5 -1" diffuse="0.3 0.3 0.32" castshadow="false"/>
+    <camera name="video" pos="1.0 1.95 2.35" xyaxes="-1.000 -0.000 0.000 0.000 -0.562 0.827" fovy="72"/>
+
+    <geom name="floor" class="visual" type="plane" pos="0.925 0 0" size="1.825 2.0 0.1" material="carpet"/>
+
+    <!-- Walls: x from -0.9 to 2.75, y from -2.0 to 2.0, 2.6 m high -->
+    <geom name="wall_back" class="visual" type="box" pos="2.78 0 1.3" size="0.03 2.0 1.3" material="wall"/>
+    <geom name="wall_front" class="visual" type="box" pos="-0.93 0 1.3" size="0.03 2.0 1.3" material="wall"/>
+    <geom name="wall_left" class="visual" type="box" pos="0.925 2.03 1.3" size="1.85 0.03 1.3" material="wall"/>
+    <geom name="wall_right" class="visual" type="box" pos="0.925 -2.03 1.3" size="1.85 0.03 1.3" material="wall"/>
+
+    <!-- Window and air conditioner on the -y wall, halfway along the throw -->
+    <geom name="window" class="visual" type="box" pos="1.25 -1.995 1.3" size="0.5 0.01 0.45" rgba="0.62 0.80 0.93 1"/>
+    <geom name="window_frame_top" class="visual" type="box" pos="1.25 -1.985 1.76" size="0.54 0.02 0.03" rgba="0.95 0.95 0.95 1"/>
+    <geom name="window_frame_bottom" class="visual" type="box" pos="1.25 -1.985 0.84" size="0.54 0.02 0.03" rgba="0.95 0.95 0.95 1"/>
+    <geom name="ac_unit" class="visual" type="box" pos="1.25 -1.84 1.02" size="0.36 0.15 0.17" rgba="0.90 0.90 0.88 1"/>
+    <geom name="ac_vent" class="visual" type="box" pos="1.25 -1.685 1.05" size="0.30 0.006 0.09" rgba="0.55 0.57 0.60 1"/>
+
+    <!-- Desk beside the chair (physical, so the five-joint arm can hit it) -->
+    <geom name="desk_top" type="box" pos="0.1 0.9 0.74" size="0.7 0.35 0.02" rgba="0.55 0.40 0.26 1"/>
+    <geom name="desk_leg_a" class="visual" type="box" pos="-0.55 0.9 0.36" size="0.02 0.3 0.36" rgba="0.3 0.3 0.32 1"/>
+    <geom name="desk_leg_b" class="visual" type="box" pos="0.75 0.9 0.36" size="0.02 0.3 0.36" rgba="0.3 0.3 0.32 1"/>
+    <geom name="monitor" class="visual" type="box" pos="0.15 1.05 0.98" size="0.02 0.25 0.16" rgba="0.12 0.12 0.14 1"/>
+
+    <body name="bin" mocap="true" pos="1.5 0 0">
+      <geom name="bin_shell" class="visual" type="cylinder" pos="0 0 0.15" size="0.13 0.15" rgba="0.22 0.24 0.28 0.85"/>
+    </body>
+  </worldbody>
+</mujoco>

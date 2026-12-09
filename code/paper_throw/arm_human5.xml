@@ -1,0 +1,64 @@
+<!--
+  Five-joint human-like right arm on a swivel chair, throwing toward +x.
+
+  Joints, in action order: swivel (whole upper body about the vertical axis),
+  shoulder flexion (forward/back), shoulder abduction (out to the side), shoulder
+  rotation (twist about the upper arm), elbow flexion, wrist flexion. With every
+  angle at zero the arm hangs straight down.
+
+  Arm masses and lengths match the v2 arm. Torso, head and chair masses are set so
+  the swivel turns about 1 kg m^2. All physical values are estimates to be checked
+  against anthropometric data (week 2).
+
+  Physics geoms on the arm are named arm_* (tests select them by that prefix).
+  Everything in class "visual" is decoration: no contacts, no mass.
+-->
+<mujoco>
+  <worldbody>
+    <geom name="chair_post" class="visual" type="cylinder" pos="0 0 0.22" size="0.03 0.22" rgba="0.2 0.2 0.22 1"/>
+    <geom name="chair_foot_a" class="visual" type="capsule" fromto="-0.28 0 0.03 0.28 0 0.03" size="0.02" rgba="0.2 0.2 0.22 1"/>
+    <geom name="chair_foot_b" class="visual" type="capsule" fromto="0 -0.28 0.03 0 0.28 0.03" size="0.02" rgba="0.2 0.2 0.22 1"/>
+
+    <body name="upper_body" pos="0 0 0">
+      <joint name="swivel" type="hinge" axis="0 0 1" range="-1.5708 1.5708" damping="3" armature="0.05"/>
+      <geom name="chair_seat" class="visual" type="box" pos="0 0 0.48" size="0.23 0.23 0.04" rgba="0.15 0.15 0.17 1"/>
+      <!-- Narrower than the shoulders (half-width 0.14 m vs shoulder at 0.20 m): the upper
+           arm cannot collide with it (MuJoCo skips parent-child contacts), so a backswing
+           must clear it geometrically. -->
+      <geom name="chair_back" type="box" pos="-0.26 0 0.85" size="0.03 0.14 0.28" mass="4" rgba="0.15 0.15 0.17 1"/>
+      <geom name="torso" type="capsule" fromto="0 0 0.6 0 0 1.0" size="0.15" mass="30" rgba="0.35 0.45 0.60 1"/>
+      <geom name="head" type="sphere" pos="0 0 1.28" size="0.11" mass="5" rgba="0.85 0.70 0.58 1"/>
+      <geom name="shoulder_ball" class="visual" type="sphere" pos="0 -0.20 1.05" size="0.065" rgba="0.35 0.45 0.60 1"/>
+
+      <body name="upper_arm" pos="0 -0.20 1.05">
+        <joint name="shoulder_flex" type="hinge" axis="0 -1 0" range="-1.0472 3.1416" damping="0.5" armature="0.01"/>
+        <joint name="shoulder_abd" type="hinge" axis="-1 0 0" range="0 2.618" damping="0.5" armature="0.01"/>
+        <!-- Positive = external rotation (layback: in the throwing position the hand goes up
+             and back). Adult range about 90 deg external, 70 deg internal. -->
+        <joint name="shoulder_rot" type="hinge" axis="0 0 -1" range="-1.2217 1.5708" damping="0.3" armature="0.01"/>
+        <geom name="arm_upper" type="capsule" fromto="0 0 0 0 0 -0.30" size="0.045" mass="2.0" rgba="0.35 0.45 0.60 1"/>
+        <geom name="sleeve" class="visual" type="capsule" fromto="0 0 -0.02 0 0 -0.27" size="0.055" rgba="0.35 0.45 0.60 1"/>
+        <geom name="cuff" class="visual" type="cylinder" fromto="0 0 -0.27 0 0 -0.30" size="0.058" rgba="0.28 0.36 0.50 1"/>
+
+        <body name="forearm" pos="0 0 -0.30">
+          <joint name="elbow" type="hinge" axis="0 -1 0" range="0 2.53" damping="0.3" armature="0.01"/>
+          <geom name="arm_fore" type="capsule" fromto="0 0 0 0 0 -0.27" size="0.04" mass="1.2" rgba="0.85 0.70 0.58 1"/>
+          <geom name="elbow_ball" class="visual" type="sphere" size="0.05" rgba="0.35 0.45 0.60 1"/>
+
+          <body name="hand" pos="0 0 -0.27">
+            <joint name="wrist" type="hinge" axis="0 -1 0" range="-1.2217 1.3963" damping="0.1" armature="0.005"/>
+            <geom name="arm_hand" type="capsule" fromto="0 0 0 0 0 -0.06" size="0.035" mass="0.45" rgba="0.85 0.70 0.58 1"/>
+            <!-- Visual palm and fingers curled around the paper ball held at the hand site -->
+            <geom name="palm" class="visual" type="box" pos="0 0 -0.045" size="0.012 0.04 0.04" rgba="0.85 0.70 0.58 1"/>
+            <geom name="finger_1" class="visual" type="capsule" fromto="0.01 0.03 -0.08 0.05 0.025 -0.125" size="0.009" rgba="0.82 0.67 0.55 1"/>
+            <geom name="finger_2" class="visual" type="capsule" fromto="0.01 0.01 -0.085 0.055 0.008 -0.13" size="0.009" rgba="0.82 0.67 0.55 1"/>
+            <geom name="finger_3" class="visual" type="capsule" fromto="0.01 -0.01 -0.085 0.055 -0.008 -0.13" size="0.009" rgba="0.82 0.67 0.55 1"/>
+            <geom name="finger_4" class="visual" type="capsule" fromto="0.01 -0.03 -0.08 0.05 -0.025 -0.12" size="0.008" rgba="0.82 0.67 0.55 1"/>
+            <geom name="thumb" class="visual" type="capsule" fromto="-0.01 0.04 -0.05 -0.03 0.03 -0.11" size="0.01" rgba="0.82 0.67 0.55 1"/>
+            <site name="hand" pos="0.02 0 -0.10" size="0.01"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

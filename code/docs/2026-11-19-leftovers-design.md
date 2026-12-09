@@ -1,0 +1,5 @@
+# Small leftovers after week 4 (2026-11-19, approved by the user)
+
+1. **Smooth `cmaes_long`.** The 10M CMA-ES run is evaluated every 10k steps; on a log axis the last decade holds ~900 noisy points. Average the IQM curve and its bootstrap band inside ~60 log-spaced bins (even density on the log axis); say so in the caption. Rejected: rolling mean (still dense at the right end on a log axis).
+2. **Cite the arm parameters** (activation time constant 40 ms, Hill curvature 0.25, joint speed limits, torque limits, segment masses). Claude's call: cite only, never change values — changing any would invalidate every run since phase 1. Disagreements with the literature go to "Known limitations" with the published range. Output: `docs/2026-11-19-arm-parameter-references.md` (Crossref-verified, BibTeX), source comments in `arms.py`, README table value -> source.
+3. **Tuned-PPO instant-torque run.** Seeds 5-9, `settings/ppo/tuned.json`, condition `instant` (`experiments/ppo_instant.json`), 5 jobs in parallel (~1 h). Then: README phase-2 table row, and "PPO tuned instant torque" added to the behavior analysis (replay + report).

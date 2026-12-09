@@ -1,0 +1,5 @@
+{
+ "hidden": 32,
+ "episodes_per_candidate": 4,
+ "sigma0": 0.5
+}
