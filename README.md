@@ -89,12 +89,40 @@ The saved models and results (155 MB, all runs in the report) are in the [v1.0 r
 
 Time: several days of CPU time. One SAC run of 1M steps takes approximately 6.5 h.
 
+**Important:** train into new, empty folders. If you unzipped the release results, `runs\exp` and `runs\sweep` contain the saved runs. `run_batch.py` counts saved runs as finished and does not train them again. The steps below use `runs\retrain` and `runs\retrain_sweep`.
+
+Do these steps in the `code/` folder:
+
+1. Set the module path: `$env:PYTHONPATH = "."`
+2. Train the four batches. The `--jobs` value is the number of parallel runs; set it to the number of CPU cores you can use:
+   ```powershell
+   .venv\Scripts\python scripts\run_batch.py experiments\phase1.json --jobs 20 --root runs\retrain
+   .venv\Scripts\python scripts\run_batch.py experiments\phase2_sweep.json --jobs 20 --root runs\retrain_sweep
+   .venv\Scripts\python scripts\run_batch.py experiments\phase2_tuned.json --jobs 20 --root runs\retrain
+   .venv\Scripts\python scripts\run_batch.py experiments\ppo_instant.json --jobs 20 --root runs\retrain
+   ```
+3. Optional: show the sweep scores on the validation bins. The tuned settings in `settings/` are the configurations that this ranking selected:
+   `.venv\Scripts\python scripts\rank_sweep.py --root runs\retrain_sweep`
+4. Record the behavior data (replays each model and records the 2 ms physics steps):
+   `.venv\Scripts\python scripts\analyze_behavior.py --root runs\retrain`
+5. Score the behavior signatures:
+   `.venv\Scripts\python scripts\analyze_behavior.py --report --root runs\retrain`
+6. Make the tables:
+   `.venv\Scripts\python scripts\report_tables.py --root runs\retrain --sweep-root runs\retrain_sweep --out runs\retrain\tables`
+7. Make the figures:
+   `.venv\Scripts\python scripts\report_figures.py --root runs\retrain --out runs\retrain\figures`
+
+The tables and figures go into `runs\retrain`, so they do not replace the report versions.
+
+Do not use `experiments/phase1_cmaes_rerun.json` when you train again. It records that the phase 1 CMA-ES runs were done a second time after a correction to the input scaling. The code contains the correction, and `phase1.json` includes the same runs.
+
+To train one run only:
+
 ```powershell
-.venv\Scripts\python scripts\run_batch.py experiments\phase1.json --jobs 20 --root runs\retrain
-.venv\Scripts\python scripts\train.py --algo sac --seed 0 --steps 1000000 --condition main   # one run
+.venv\Scripts\python scripts\train.py --algo sac --seed 0 --steps 1000000 --condition main
 ```
 
-The batch files in `experiments/` contain all runs in the report: phase 1 (default settings), the tuning sweep, the tuned comparison and the control conditions. The results of new runs must be in the reported confidence intervals. The numbers can be slightly different, because multithreaded CPU calculations change the order of floating-point operations on different computers.
+The results of new runs must be in the reported confidence intervals. The numbers can be slightly different, because multithreaded CPU calculations change the order of floating-point operations on different computers.
 
 ## Context
 
