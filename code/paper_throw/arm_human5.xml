@@ -6,9 +6,8 @@
   rotation (twist about the upper arm), elbow flexion, wrist flexion. With every
   angle at zero the arm hangs straight down.
 
-  Arm masses and lengths match the v2 arm. Torso, head and chair masses are set so
-  the swivel turns about 1 kg m^2. All physical values are estimates to be checked
-  against anthropometric data (week 2).
+  Arm masses and lengths follow de Leva (1996) for a 75 kg man. Torso, head and
+  chair masses are set so the swivel has a moment of inertia of about 1 kg m^2.
 
   Physics geoms on the arm are named arm_* (tests select them by that prefix).
   Everything in class "visual" is decoration: no contacts, no mass.

@@ -200,7 +200,7 @@ def test_paper_style_no_suptitle_width_and_fonts(tmp_path, monkeypatch, screen_a
     figs = _capture(monkeypatch)
     assert mf.main(["--root", str(root), "--out", str(tmp_path / "f"), "--variant", "ppo=tuned", "cmaes=tuned",
                     "--style", "paper"]) == 0
-    # throwing_style is screen-only: the report uses the week-4 kinetic_chain/sequencing_lags figures instead.
+    # throwing_style is screen-only: the report uses the kinetic_chain and sequencing_lags figures instead.
     assert (set(FIGURES) - {"throwing_style"}) | {"tuning_gain", "cmaes_long"} <= set(figs)
     assert "throwing_style" not in figs
     for name, fig in figs.items():

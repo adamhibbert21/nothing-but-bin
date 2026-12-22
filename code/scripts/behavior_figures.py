@@ -1,4 +1,4 @@
-"""Draws the week-4 behavior figures from the behavior.npz files written by analyze_behavior.py.
+"""Draws the behavior figures from the behavior.npz files written by analyze_behavior.py.
 
 Figures (PNG + PDF): kinetic_chain (curves drawn where >= 90% of throws have data), sequencing_lags, windup, speed_vs_distance, body_turn.
 Upwind aim reuses aim_vs_wind from make_figures.py.

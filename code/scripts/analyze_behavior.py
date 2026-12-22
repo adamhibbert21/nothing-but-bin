@@ -1,4 +1,4 @@
-"""Week-4 behavior analysis: do the trained agents throw like humans?
+"""Behavior analysis: do the trained agents throw like humans?
 
 Replays each finished run's saved model on the 100 test episodes, recording every
 2 ms physics substep into behavior.npz beside final_eval.npz (which is never

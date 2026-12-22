@@ -108,4 +108,4 @@ def test_shoulder_speed_is_current_at_every_substep():
 
 
 def test_behavior_version_is_2():
-    assert BEHAVIOR_VERSION == 2  # v2: shoulder speed no longer one substep stale
+    assert BEHAVIOR_VERSION == 2

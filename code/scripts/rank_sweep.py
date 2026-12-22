@@ -3,7 +3,7 @@
 A variant counts as complete only if every sweep seed seen for its algorithm is a
 finished run with a validation score; incomplete variants are listed after the
 complete ones and never marked as the winner. Test-set success is hidden unless
---show-test is given, so the pick is made on validation numbers only (design 2026-11-18).
+--show-test is given, so the pick is made on validation numbers only.
 
 Usage: python scripts/rank_sweep.py [--root runs/sweep] [--algo ppo|cmaes]
 """

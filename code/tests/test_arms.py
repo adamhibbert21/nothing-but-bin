@@ -14,7 +14,7 @@ def test_unknown_arm_is_rejected():
         get_arm("octopus")
 
 
-def test_planar_spec_matches_v2_values():
+def test_planar_spec_values():
     spec = get_arm("planar3")
     assert spec.joints == ("shoulder", "elbow", "wrist")
     assert spec.home_pose == (0.35, -1.6, 0.0)

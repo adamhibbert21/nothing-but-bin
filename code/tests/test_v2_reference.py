@@ -1,4 +1,4 @@
-"""The planar arm must keep reproducing the v2 episodes recorded before v3."""
+"""The planar arm must keep reproducing the saved reference episodes (tests/data/v2_reference.npz)."""
 from pathlib import Path
 
 import numpy as np
@@ -22,13 +22,13 @@ def rollout_reference(env, seed, actions):
     return np.array(observations), landing, release_step
 
 
-def test_current_env_matches_v2_reference():
+def test_planar_env_matches_reference_episodes():
     ref = np.load(REFERENCE)
     for i, seed in enumerate(ref["seeds"]):
         obs, landing, release = rollout_reference(
             PaperThrowEnv(EnvConfig(arm="planar3", bin_angle_max=0.0)), int(seed), ref["actions"][i]
         )
-        # v3 appends a wind slot; with no wind it reads 0 and the rest matches v2.
+        # The last observation slot is the wind; with no wind it reads 0.
         assert np.array_equal(obs[:, :14], ref["observations"][i])
         assert np.all(obs[:, 14] == 0.0)
         assert np.array_equal(landing, ref["landings"][i])

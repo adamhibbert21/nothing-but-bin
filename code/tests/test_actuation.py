@@ -61,7 +61,7 @@ def test_torque_against_the_motion_is_not_weakened():
 
 
 def test_hand_cannot_reach_throwing_speed_within_three_steps():
-    """The flaw this actuation model exists to fix: full torque from rest gave 7.7 m/s by step 3."""
+    """Without the muscle model, full torque from rest gives 7.7 m/s by step 3."""
     best = 0.0
     for signs in np.array(np.meshgrid(*[[-1.0, 1.0]] * 3)).T.reshape(-1, 3):
         env = make_env()

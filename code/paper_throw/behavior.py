@@ -18,7 +18,7 @@ import numpy as np
 from paper_throw import evaluation
 from paper_throw.env import PaperThrowEnv
 
-BEHAVIOR_VERSION = 2  # 2: shoulder speed current at every substep (v1: one substep stale)
+BEHAVIOR_VERSION = 2  # format version of behavior.npz; older files are rejected
 EPISODES = evaluation.EVAL_EPISODES
 SAMPLE_KEYS = ("joint_angles", "joint_speeds", "activations", "hand_pos", "hand_vel", "shoulder_speed")
 
@@ -40,7 +40,7 @@ class SubstepRecorderEnv(PaperThrowEnv):
     def _record(self):
         # Positions and body velocities only (no constraint solver); mj_step recomputes all
         # of these from qpos/qvel, so the next step is not affected. mj_comVel refreshes
-        # cvel, which _shoulder_speed reads (v1 left it one substep stale).
+        # cvel, which _shoulder_speed reads.
         mujoco.mj_kinematics(self.model, self.data)
         mujoco.mj_comPos(self.model, self.data)
         mujoco.mj_comVel(self.model, self.data)

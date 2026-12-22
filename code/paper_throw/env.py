@@ -45,8 +45,8 @@ class EnvConfig:
     release_threshold: float = 0.9  # release when the action exceeds this
     max_flight_time: float = 3.0  # seconds
     reward: str = "sparse"  # a key of rewards.REWARD_FUNCTIONS
-    arm: str = "human5"  # a key of arms.ARMS: "human5" (five joints) or "planar3" (v2)
-    bin_angle_max: float = 45.0  # degrees either side of straight ahead; 0 gives v2 bins
+    arm: str = "human5"  # a key of arms.ARMS: "human5" (five joints) or "planar3" (three, planar)
+    bin_angle_max: float = 45.0  # degrees either side of straight ahead; 0 puts every bin straight ahead
     # Air-conditioner crosswind: w_y ~ U[0, wind_max] per episode, blowing away from
     # the window only. It acts on the paper's flight, not on the held paper.
     wind_max: float = 0.0  # m/s
@@ -190,15 +190,15 @@ class PaperThrowEnv(gym.Env):
         )
         self.data.qpos[self._joint_qpos] = np.array(self.arm.home_pose) + noise
 
-        # Random draw order: joint noise and goal distance (as in v2), then wind, then
-        # bin angle. New draws go last so the v2 draws see the same random stream.
+        # Random draw order: joint noise, goal distance, wind, bin angle. Keep this order:
+        # the saved runs and the planar reference episodes depend on it.
         low, high = self.config.goal_range
         distance = self.np_random.uniform(low, high)
         self.wind = np.array([0.0, self.np_random.uniform(0.0, self.config.wind_max), 0.0])
         max_angle = np.radians(self.config.bin_angle_max)
         angle = self.np_random.uniform(-max_angle, max_angle)
         if angle == 0.0:
-            self._goal = np.array([distance, 0.0, 1.0])  # exactly as v2, no rounding from cos/sin
+            self._goal = np.array([distance, 0.0, 1.0])  # no rounding from cos/sin
         else:
             self._goal = np.array([distance * np.cos(angle), distance * np.sin(angle), 1.0])
 
@@ -328,7 +328,7 @@ class PaperThrowEnv(gym.Env):
         angles = self.data.qpos[self._joint_qpos]
         speeds = self.data.qvel[self._joint_qvel]
         time_left = 1.0 - self._steps / self.config.max_steps
-        # The planar arm moves in the x-z plane, so it keeps v2's two-component hand terms.
+        # The planar arm moves in the x-z plane, so its hand terms have two components (x, z).
         axes = [0, 2] if self.arm.name == "planar3" else [0, 1, 2]
         observation = np.concatenate(
             [

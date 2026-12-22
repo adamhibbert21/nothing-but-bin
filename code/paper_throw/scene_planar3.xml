@@ -1,4 +1,4 @@
-<!-- Office scene with the v2 three-joint planar arm. Contact is disabled, as in v2. -->
+<!-- Office scene with the three-joint planar arm. Contact is disabled. -->
 <mujoco model="paper_throw_planar3">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.002" gravity="0 0 -9.81">

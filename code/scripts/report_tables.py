@@ -1,11 +1,11 @@
-﻿"""Writes the final report's LaTeX tables from saved runs, so no table number is typed by hand.
+"""Writes the final report's LaTeX tables from saved runs, so no table number is typed by hand.
 
 Outputs (booktabs tabular environments, \\input by report/main_final.tex):
   results.tex   per condition: IQM final success [95% bootstrap CI], per-seed range, median miss,
                 far-bin success (>= 2 m), steps to first reach 50% success
   wind.tex      success per crosswind band (wind observed vs hidden), for H3
   sweep.tex     phase-2 tuning sweep, mean validation success per variant (PPO and CMA-ES)
-  verdicts.tex  rows of runs/exp/behavior/verdicts.tex in a full tabular (six behavior signatures, week 4)
+  verdicts.tex  rows of runs/exp/behavior/verdicts.tex in a full tabular (six behavior signatures)
 
 Final success per seed is the mean of final_eval.npz "success" over the 100 test bins; stale
 final_eval files (old FINAL_EVAL_VERSION) are skipped by make_figures.discover.
@@ -48,7 +48,7 @@ ROWS = [
     ("instant", "sac", "default", "SAC+HER, instant torque"),
     ("instant", "ppo", "tuned", "PPO tuned, instant torque"),
 ]
-# Sweep picks made 2026-11-18 by the pre-registered rule (best validation, simplest within 2 points)
+# Tuned settings chosen by the rule fixed before the sweep: best validation score, or the simplest within 2 points
 CHOSEN = {"ppo": "norm0_env1_ent0.005", "cmaes": "h0_e4_s0.1"}
 PHASE1 = {"ppo": "norm0_env1_ent0.0", "cmaes": "h32_e4_s0.5"}
 

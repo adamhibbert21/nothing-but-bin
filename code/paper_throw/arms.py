@@ -4,8 +4,7 @@ Sources for the human5 values (cited in the report, Appendix B):
 masses and lengths in arm_human5.xml follow de Leva (1996) for a 75 kg man;
 torque limits are below the maximum isometric moments in Holzbaur et al. (2007);
 joint speed limits and the swivel values are unsourced estimates (the agents reach
-only 15-41% of the speed limits). Values are cited, not tuned: changing them would
-invalidate every run since phase 1.
+only 15-41% of the speed limits). Changing any value invalidates the saved runs.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,8 +39,6 @@ ARMS = {
         joints=("swivel", "shoulder_flex", "shoulder_abd", "shoulder_rot", "elbow", "wrist"),
         # Neutral seated rest: chair straight, upper arm hanging close to the body, elbow bent
         # about 83 deg so the forearm is level and the hand rests over the lap (about 0.79 m up).
-        # The earlier raised pose (0.0, 1.4, 0.5, -0.4, 1.8, 0.0) held the hand cocked by the
-        # head, which gave the learned wrist flick a head start.
         home_pose=(0.0, 0.15, 0.2, 0.0, 1.45, 0.0),
         # Below measured strength (Holzbaur et al. 2007: shoulder adductors 67.9 +- 28.4 N m,
         # wrist extensors 10.2 +- 4.6 N m). Swivel: feet pushing on the floor (estimate).

@@ -32,7 +32,9 @@ W, H = 1280, 720
 FONT = "C:/Windows/Fonts/segoeui.ttf"
 FONT_BOLD = "C:/Windows/Fonts/segoeuib.ttf"
 
-# The fixed camera sits on the +y wall, so bins far to the left (+y) leave the frame:\n# clips keep left bins within ~15 degrees.\n# Median final-success seed of each agent (runs/exp/*/final_eval.npz).
+# The fixed camera sits on the +y wall, so bins far to the left (+y) leave the frame:
+# clips keep left bins within ~15 degrees.
+# Each agent is filmed with its median-success seed (runs/exp/*/final_eval.npz).
 AGENTS = {
     "sac": ("main/sac_default/seed1", "SAC+HER"),
     "ppo_default": ("main/ppo_default/seed2", "PPO (defaults)"),

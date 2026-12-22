@@ -20,9 +20,8 @@ def has_landed(achieved_goal):
 def sparse_reward(achieved_goal, desired_goal, success_radius):
     """1 for a landing inside the bin, otherwise 0.
 
-    There is deliberately no per-step penalty. With -1 per step, every seed in
-    the first prototype run learned to drop the paper on step one, which ends
-    the penalties soonest.
+    There is deliberately no per-step penalty. With -1 per step, agents learn to
+    drop the paper on step one, because that ends the penalties soonest.
     """
     inside = landing_error(achieved_goal, desired_goal) <= success_radius
     return np.where(inside & has_landed(achieved_goal), 1.0, 0.0)

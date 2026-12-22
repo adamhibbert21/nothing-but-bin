@@ -13,7 +13,7 @@ EVAL_EPISODES = 100
 EVAL_SEED_BASE = 100_000
 # Validation episodes for choosing tuned settings, kept apart from the reported test set.
 VALIDATION_SEED_BASE = 200_000
-# 2: the release-step sample is the arm at release (v1 sampled the limp arm after the flight).
+# Format version of final_eval.npz; files with an older version are ignored.
 FINAL_EVAL_VERSION = 2
 
 

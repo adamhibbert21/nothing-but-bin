@@ -23,7 +23,7 @@ from paper_throw.evaluation import FINAL_EVAL_VERSION  # noqa: E402
 from paper_throw.metrics import (aim_offset, align_curves, bootstrap_ci, iqm, peak_order,  # noqa: E402
                                  steps_to_threshold)
 
-# Fixed categorical order (validated reference palette, first three slots pass all-pairs).
+# Fixed algorithm order; each algorithm keeps the same color in every figure.
 ALGOS = ("sac", "ppo", "cmaes")
 NAMES = {"sac": "SAC + HER", "ppo": "PPO", "cmaes": "CMA-ES"}
 COLORS = {"sac": "#2a78d6", "ppo": "#eb6834", "cmaes": "#1baf7a"}

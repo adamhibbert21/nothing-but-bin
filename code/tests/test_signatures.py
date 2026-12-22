@@ -1,4 +1,4 @@
-"""Per-throw behavior measures and the verdict rules fixed in the week-4 design."""
+"""Per-throw behavior measures and the verdict rules."""
 import numpy as np
 import pytest
 
@@ -150,7 +150,7 @@ def test_median_ci():
     assert med == 51.0 and lo < 51.0 < hi
 
 
-# --- verdict rules (thresholds from the design doc) ------------------------------
+# --- verdict rules (thresholds in paper_throw/signatures.py) ---------------------
 
 def test_sequencing_present_partial_absent():
     pos, neg = np.full(200, 6.0), np.full(200, -6.0)

@@ -1,6 +1,6 @@
 <!--
-  The v2 arm: three hinge joints in the x-z plane, throwing toward +x.
-  Kept unchanged so it reproduces v2 exactly (see tests/test_v2_reference.py).
+  Simple planar arm: three hinge joints in the x-z plane, throwing toward +x.
+  tests/test_v2_reference.py checks that its episodes stay the same.
 
   Arm masses and lengths are rough estimates for an adult. The arm stays in the
   plane y = 0, beside the torso, so contact is disabled for this arm
