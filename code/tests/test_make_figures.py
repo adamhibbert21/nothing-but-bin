@@ -99,7 +99,7 @@ def test_stale_final_eval_is_ignored_with_a_warning(tmp_path, capsys):
     np.savez_compressed(folder / "final_eval.npz", **old)
     runs = mf.discover(root)[("main", "sac", "default")]
     assert runs[0].final is None
-    assert "recompute_final_eval" in capsys.readouterr().out
+    assert "stale final_eval" in capsys.readouterr().out
 
 
 def test_parse_variants():

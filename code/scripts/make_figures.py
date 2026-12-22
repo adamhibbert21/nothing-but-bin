@@ -102,7 +102,7 @@ def discover(root):
             with np.load(folder / "final_eval.npz") as data:
                 final = {k: data[k] for k in data.files}
             if int(final.get("version", 1)) < FINAL_EVAL_VERSION:
-                print(f"ignoring stale final_eval.npz in {folder}; run scripts/recompute_final_eval.py")
+                print(f"ignoring stale final_eval.npz in {folder}; re-run its final evaluation")
                 final = None
         groups.setdefault((condition, algo, variant), []).append(Run(int(folder.name[4:]), entries, final))
     for runs in groups.values():

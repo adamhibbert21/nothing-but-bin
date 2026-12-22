@@ -8,14 +8,11 @@ import numpy as np
 import pytest
 
 from paper_throw import evaluation
-from paper_throw.arms import ARMS
 from paper_throw.env import EnvConfig, PaperThrowEnv
 from paper_throw.evaluation import evaluate, final_evaluation
 
 CFG = EnvConfig(arm="human5", reward="shaped", bin_angle_max=45.0, wind_max=1.5)
 TIME_LEFT = 18  # index of time_left in the human5 observation
-ARCHIVE = Path("runs/v3_raised_pose_300k")
-RAISED_POSE = (0.0, 1.4, 0.5, -0.4, 1.8, 0.0)
 
 
 def steps_taken(obs):
@@ -39,7 +36,7 @@ def few_episodes(monkeypatch):
     monkeypatch.setattr(evaluation, "EVAL_EPISODES", 5)
 
 
-def test_evaluate_returns_train_smoke_fields_plus_median_error(few_episodes):
+def test_evaluate_returns_summary_fields(few_episodes):
     out = evaluate(release_at(10), CFG)
     assert set(out) >= {"success_rate", "mean_landing_error_m", "median_landing_error_m", "median_release_step",
                         "release_step_percentiles_10_90", "median_release_speed_m_s"}
@@ -102,23 +99,6 @@ def test_shoulder_speed_matches_joint_speed_for_one_shoulder_joint(few_episodes)
     d = final_evaluation(flex_only, CFG)
     flex = np.abs(d["joint_speeds"][:, :10, 1])
     assert np.allclose(d["shoulder_speed"][:, :10], flex, rtol=0.05, atol=0.05)
-
-
-def test_train_smoke_evaluate_unchanged_on_saved_model(monkeypatch):
-    path = ARCHIVE / "smoke_human5_shaped_ang45_wind1.5_seed2.zip"
-    if not path.exists():
-        pytest.skip("archived model not present")
-    from stable_baselines3 import SAC
-    monkeypatch.setitem(ARMS, "human5", dataclasses.replace(ARMS["human5"], home_pose=RAISED_POSE))
-    spec = importlib.util.spec_from_file_location("train_smoke", "scripts/train_smoke.py")
-    ts = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ts)
-    config = EnvConfig(reward="shaped", arm="human5", bin_angle_max=45.0, wind_max=1.5)
-    result = ts.evaluate(SAC.load(path, env=PaperThrowEnv(config), device="cpu"), config)
-    expected = json.loads(path.with_suffix(".json").read_text())[-1]
-    assert "median_landing_error_m" not in result
-    for key in ("success_rate", "mean_landing_error_m", "median_release_step", "median_release_speed_m_s"):
-        assert result[key] == pytest.approx(expected[key])
 
 
 def test_release_step_sample_is_taken_before_the_flight(few_episodes, monkeypatch):

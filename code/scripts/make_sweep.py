@@ -3,7 +3,6 @@
 CMA-ES: hidden {0, 8, 32} x episodes_per_candidate {1, 4} x sigma0 {0.1, 0.5}.
 PPO: normalize_obs {off, on} x n_envs {1, 8} x ent_coef {0.0, 0.005}.
 Every config runs 1M steps on seeds 100 and 101 (kept apart from the reported seeds).
-Design: docs/2026-11-18-phase2-tuning-design.md.
 
 Usage: python scripts/make_sweep.py [--out-dir .]
 Then:  python scripts/run_batch.py experiments/phase2_sweep.json --root runs/sweep

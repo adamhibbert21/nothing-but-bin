@@ -20,7 +20,7 @@ from paper_throw.env import EnvConfig, PaperThrowEnv
 
 DEFAULT_CONFIG = EnvConfig(reward="shaped", arm="human5", bin_angle_max=45.0, wind_max=1.5)
 EVAL_EPISODES = 100
-EVAL_SEED_BASE = 100_000  # same bins and winds as train_smoke.evaluate
+EVAL_SEED_BASE = 100_000  # same bins and winds as evaluation.evaluate
 EARLY = 12  # release at or before this step counts as "early"
 
 

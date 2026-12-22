@@ -4,7 +4,7 @@ Replays each finished run's saved model on the 100 test episodes, recording ever
 2 ms physics substep into behavior.npz beside final_eval.npz (which is never
 touched). With --report, scores six human throwing signatures per agent and writes
 signatures.json, verdicts.md and verdicts.tex. Thresholds are fixed in
-docs/2026-11-19-behavior-analysis-design.md.
+paper_throw/signatures.py.
 
 Usage (PowerShell: $env:PYTHONPATH = "." first):
   python scripts/analyze_behavior.py [--agents "SAC shaped" ...] [--force]

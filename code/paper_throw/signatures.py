@@ -1,6 +1,6 @@
 """Per-throw measures of the six human throwing signatures, and the verdict rules.
 
-Thresholds are fixed in docs/2026-11-19-behavior-analysis-design.md and must not be
+Thresholds are the constants in this module, fixed before any results were seen; they must not be
 changed after looking at the results. Index arguments are sample indices into one
 throw's unpadded substep arrays; `end` is the release sample (n_samples - 1).
 """

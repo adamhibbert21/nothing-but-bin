@@ -32,7 +32,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default="runs/exp")
     parser.add_argument("--out", default="../report/figures")
-    parser.add_argument("--scene", default="docs/scene_v3.png", help="scene render copied as Fig 1")
+    parser.add_argument("--scene", default="assets/scene_v3.png", help="scene render copied as Fig 1")
     args = parser.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

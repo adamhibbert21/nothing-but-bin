@@ -1,6 +1,6 @@
 """Replays a policy on the test episodes and records every physics substep (2 ms).
 
-Used by the week-4 behavior analysis (docs/2026-11-19-behavior-analysis-design.md).
+Used by the behavior analysis (scripts/analyze_behavior.py; report section 4.2).
 The recorder only observes: env.py is not changed, and a recorded episode lands
 exactly where a plain PaperThrowEnv episode does.
 

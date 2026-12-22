@@ -62,7 +62,7 @@ def _run_episode(env, policy, seed, on_step=None):
 
 
 def evaluate(policy, config, seed_base=EVAL_SEED_BASE):
-    """Summary of the policy on the fixed test set (same fields as train_smoke, plus median error).
+    """Summary of the policy on the fixed test set (success rate, landing error, release step and speed).
 
     seed_base=VALIDATION_SEED_BASE scores it on the validation episodes instead.
     """
