@@ -72,7 +72,7 @@ $env:PYTHONPATH = "."
 
 ## Make the report figures and tables again
 
-The saved models and results (155 MB, all runs in the report) are in the [v1.0 release](https://github.com/adamhibbert21/nothing-but-bin/releases/tag/v1.0). They are not in Git.
+The saved models and results (about 150 MB, all runs in the report) are in the [v1.0 release](https://github.com/adamhibbert21/nothing-but-bin/releases/tag/v1.0). They are not in Git.
 
 1. Download `nothing-but-bin-results.zip` from the release.
 2. Unzip it in the root folder of the repository. This adds the folder `code/runs/`.
